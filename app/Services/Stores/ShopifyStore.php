@@ -83,7 +83,10 @@ class ShopifyStore implements Store
 
     public function lowStock(int $threshold): array
     {
-        $variants = $this->query('low-stock', ['query' => "inventory_quantity:<={$threshold}"])['productVariants']['nodes'];
+        $variants = $this->query('low-stock', ['query' => "inventory_quantity:<={$threshold} managed:true product_status:active"])['productVariants']['nodes'];
+
+        // Shopify tracks gift cards at zero, though they never run out.
+        $variants = array_values(array_filter($variants, fn (array $v) => ! $v['product']['isGiftCard']));
 
         return array_map(fn (array $v) => [
             'sku' => $v['sku'] ?? '',

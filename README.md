@@ -44,7 +44,7 @@ It starts with a sandbox shop, so no Shopify account is needed. Try order `1007`
 
 **Turn on AI.** Without it, every ticket goes to a person with the order details attached. Set `AI_ENABLED=true` and a key. The defaults point at Gemini's OpenAI-compatible endpoint, which has a free tier. Check its data terms before sending real customer messages.
 
-**Connect Shopify.** Create an app in the Dev Dashboard, in the same organization as the store, with `read_orders`, `write_orders` and `read_products`. Install it, then set `STORE_DRIVER=shopify` and the `SHOPIFY_*` values. Use a development store first, because approving a refund there makes a real one. Tag final sale products `final-sale`.
+**Connect Shopify.** Create an app in the Dev Dashboard, in the same organization as the store, with `read_orders`, `write_orders` and `read_products`. In its settings, request access to protected customer data and the email field, or Shopify will refuse to return orders. Install it, then set `STORE_DRIVER=shopify` and the `SHOPIFY_*` values. Use a development store first, because approving a refund there makes a real one. Tag final sale products `final-sale`.
 
 Replace the `change-me` values in `.env` before exposing any of this.
 
@@ -88,7 +88,7 @@ The tests script the model's tool calls and run the real tools, policy and datab
 
 ## Limits
 
-- Shopify is tested with faked responses. The queries were validated against the 2026-10 schema, but no live store has been connected.
+- Checked once by hand against a Shopify development store: order lookup, one full refund proposed by the agent and approved, and the same request sent twice, which refunded once. The test clock was moved 15 days ahead so the parcel counted as lost. Automated tests use faked responses.
 - Follow-ups come through the form. It doesn't read an inbox.
 - `read_orders` covers the last 60 days. Older orders need extra access from Shopify.
 - Refunds cover items, not shipping, and don't restock.

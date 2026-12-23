@@ -117,6 +117,20 @@ class ShopifyStoreTest extends TestCase
         $this->store()->refund([], 'k');
     }
 
+    public function test_low_stock_skips_gift_cards_and_untracked_items(): void
+    {
+        Http::fake([
+            '*/admin/oauth/access_token' => Http::response(['access_token' => 't', 'expires_in' => 86399]),
+            '*/graphql.json' => Http::response(['data' => ['productVariants' => ['nodes' => [
+                ['sku' => null, 'displayName' => 'Gift Card - $10', 'inventoryQuantity' => 0, 'product' => ['isGiftCard' => true]],
+                ['sku' => 'MUG', 'displayName' => 'Mug - Sage', 'inventoryQuantity' => 2, 'product' => ['isGiftCard' => false]],
+            ]]]]),
+        ]);
+
+        $this->assertSame([['sku' => 'MUG', 'title' => 'Mug - Sage', 'quantity' => 2]], $this->store()->lowStock(5));
+        Http::assertSent(fn (Request $request) => str_contains($request['variables']['query'] ?? '', 'managed:true product_status:active'));
+    }
+
     public function test_an_expired_token_is_replaced(): void
     {
         Http::fake([
