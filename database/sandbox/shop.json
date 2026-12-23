@@ -1,0 +1,23 @@
+{
+  "products": {
+    "MUG-SAGE": { "title": "Stoneware mug, sage", "price": 1800, "stock": 42 },
+    "THROW-OAT": { "title": "Wool throw, oat", "price": 8900, "stock": 3 },
+    "LAMP-ARC": { "title": "Arc reading lamp", "price": 12900, "stock": 11 },
+    "CNDL-FIR": { "title": "Fir candle", "price": 2400, "stock": 0 },
+    "BOWL-SET": { "title": "Nesting bowls, set of 3", "price": 5400, "stock": 19 },
+    "RUG-JUTE": { "title": "Jute rug 5x8", "price": 21000, "stock": 5, "final_sale": true },
+    "GIFT-50": { "title": "Gift card $50", "price": 5000, "gift_card": true }
+  },
+  "orders": [
+    { "number": "#1001", "email": "nora@example.com", "placed": 5, "payment": "PAID", "fulfillment": "FULFILLED", "items": { "MUG-SAGE": 2, "CNDL-FIR": 1 }, "shipments": [{ "shipped": 4, "estimated": -1, "tracking": "1ZF1001AA0394" }] },
+    { "number": "#1002", "email": "marcus@example.com", "placed": 16, "payment": "PAID", "fulfillment": "FULFILLED", "items": { "LAMP-ARC": 1 }, "shipments": [{ "shipped": 15, "delivered": 10, "tracking": "1ZF1002AA7716" }] },
+    { "number": "#1003", "email": "ines@example.com", "placed": 1, "payment": "PAID", "fulfillment": "UNFULFILLED", "items": { "BOWL-SET": 1, "MUG-SAGE": 4 }, "shipments": [] },
+    { "number": "#1004", "email": "devon@example.com", "placed": 60, "payment": "PAID", "fulfillment": "FULFILLED", "items": { "THROW-OAT": 1 }, "shipments": [{ "shipped": 58, "delivered": 53, "tracking": "1ZF1004AA2210" }] },
+    { "number": "#1005", "email": "priya@example.com", "placed": 12, "payment": "PAID", "fulfillment": "FULFILLED", "items": { "RUG-JUTE": 1 }, "shipments": [{ "shipped": 11, "delivered": 6, "tracking": "1ZF1005AA9035" }] },
+    { "number": "#1006", "email": "tomas@example.com", "placed": 24, "payment": "PAID", "fulfillment": "FULFILLED", "items": { "BOWL-SET": 2 }, "shipments": [{ "shipped": 22, "estimated": 16, "status": "DELAYED", "tracking": "1ZF1006AA4482" }] },
+    { "number": "#1007", "email": "lena@example.com", "placed": 9, "payment": "PAID", "fulfillment": "FULFILLED", "items": { "MUG-SAGE": 6, "THROW-OAT": 1 }, "shipments": [{ "shipped": 8, "delivered": 4, "tracking": "1ZF1007AA6629" }] },
+    { "number": "#1008", "email": "omar@example.com", "placed": 8, "payment": "PAID", "fulfillment": "FULFILLED", "items": { "LAMP-ARC": 1 }, "shipments": [{ "shipped": 7, "delivered": 3, "tracking": "1ZF1008AA1175" }] },
+    { "number": "#1009", "email": "gail@example.com", "placed": 20, "payment": "REFUNDED", "fulfillment": "UNFULFILLED", "cancelled": true, "items": { "CNDL-FIR": 3 }, "shipments": [] },
+    { "number": "#1010", "email": "nora@example.com", "placed": 3, "payment": "PAID", "fulfillment": "FULFILLED", "items": { "GIFT-50": 1 }, "shipments": [] }
+  ]
+}

@@ -1,0 +1,60 @@
+x-app: &app
+  build: .
+  image: shopify-support-agent
+  env_file: .env
+  environment: &app-env
+    DB_CONNECTION: sqlite
+    DB_DATABASE: /data/database.sqlite
+    LOG_CHANNEL: stderr
+    MAIL_MAILER: smtp
+    MAIL_HOST: ${MAIL_HOST:-mailpit}
+    MAIL_PORT: ${MAIL_PORT:-1025}
+  volumes:
+    - app-data:/data
+
+services:
+  migrate:
+    <<: *app
+    command: sh -c "touch /data/database.sqlite && php artisan migrate --seed --force"
+
+  app:
+    <<: *app
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *app
+    command: php artisan queue:work --max-time=3600
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  ai-worker:
+    <<: *app
+    command: php artisan queue:work --queue=ai --max-time=3600
+    restart: unless-stopped
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  n8n:
+    image: n8nio/n8n:3.7.4
+    entrypoint: ["sh", "/setup/start.sh"]
+    ports: ["5678:5678"]
+    environment:
+      API_TOKEN: ${API_TOKEN}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      GENERIC_TIMEZONE: ${TIMEZONE:-America/Chicago}
+      N8N_LISTEN_ADDRESS: 0.0.0.0
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n:/setup:ro
+
+  mailpit:
+    image: axllent/mailpit
+    ports: ["8025:8025"]
+
+volumes:
+  app-data:
+  n8n-data:

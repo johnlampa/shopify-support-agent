@@ -1,0 +1,12 @@
+query SuggestRefund($id: ID!, $lines: [RefundLineItemInput!]!) {
+  order(id: $id) {
+    suggestedRefund(refundLineItems: $lines) {
+      amountSet { shopMoney { amount currencyCode } }
+      suggestedTransactions {
+        gateway
+        amountSet { shopMoney { amount } }
+        parentTransaction { id }
+      }
+    }
+  }
+}

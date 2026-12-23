@@ -1,0 +1,134 @@
+{
+  "id": "dailySummary0000",
+  "name": "Daily summary",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "7cba864c-4190-50e0-9c54-680cde445ce3",
+      "name": "Weekdays at 8:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://app:8000/api/summary",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "d44893ba-99fb-5ee1-862c-484619697790",
+      "name": "Get summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        300
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "supportAgentApi0",
+          "name": "Support agent API"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const { metrics, waiting, low_stock: stock, workflow_errors: errors } = $input.first().json;\n\nconst lines = [\n  `Received: ${metrics.received}`,\n  `Answered: ${metrics.answered}`,\n  `Workflow errors: ${errors}`,\n  '',\n  waiting.length ? 'Waiting for a person, longest first:' : 'Nobody is waiting.',\n  ...waiting.map((t) => `- ${t.name} ${t.order ?? ''}: ${t.why}\\n  ${t.url}`),\n  '',\n  stock === null ? 'Stock levels could not be read from the store.' : stock.length ? 'Low stock:' : 'No products are low on stock.',\n  ...(stock ?? []).map((p) => `- ${p.title} (${p.sku}): ${p.quantity} left`),\n];\n\nreturn [{ json: {\n  subject: waiting.length ? `${waiting.length} customers are waiting` : 'No customers waiting',\n  text: lines.join('\\n'),\n} }];"
+      },
+      "id": "a9e466ff-1172-51c0-9741-e0a6423d6060",
+      "name": "Write email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "hello@fernwood.test",
+        "toEmail": "support@fernwood.test",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d3cceb95-51b7-5dcc-8d77-2c80497dafab",
+      "name": "Email support team",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        860,
+        300
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "outgoingMail0000",
+          "name": "Outgoing mail"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Weekdays at 8:00": {
+      "main": [
+        [
+          {
+            "node": "Get summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get summary": {
+      "main": [
+        [
+          {
+            "node": "Write email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write email": {
+      "main": [
+        [
+          {
+            "node": "Email support team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "supportErrors000"
+  },
+  "active": false,
+  "pinData": {}
+}

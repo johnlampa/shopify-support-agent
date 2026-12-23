@@ -1,0 +1,66 @@
+{
+  "id": "supportErrors000",
+  "name": "Report errors",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "63b8c221-3730-5e76-be8a-9e839d79765d",
+      "name": "Any workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://app:8000/api/workflow-errors",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  workflow: $json.workflow.name,\n  node: $json.execution?.lastNodeExecuted ?? null,\n  message: $json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'Unknown error',\n  execution_id: String($json.execution?.id ?? '')\n}) }}"
+      },
+      "id": "d8758df5-f5e5-5f37-ad9c-22ac4034b565",
+      "name": "Tell the app",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        300
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "supportAgentApi0",
+          "name": "Support agent API"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Any workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Tell the app",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

@@ -1,0 +1,35 @@
+query FindOrder($query: String!) {
+  orders(first: 5, query: $query) {
+    nodes {
+      id
+      name
+      email
+      createdAt
+      cancelledAt
+      displayFinancialStatus
+      displayFulfillmentStatus
+      totalPriceSet { shopMoney { amount currencyCode } }
+      totalRefundedSet { shopMoney { amount } }
+      fulfillments(first: 10) {
+        status
+        displayStatus
+        createdAt
+        deliveredAt
+        estimatedDeliveryAt
+        trackingInfo(first: 1) { company number url }
+      }
+      lineItems(first: 50) {
+        nodes {
+          id
+          sku
+          title
+          currentQuantity
+          refundableQuantity
+          isGiftCard
+          discountedUnitPriceAfterAllDiscountsSet { shopMoney { amount } }
+          product { tags }
+        }
+      }
+    }
+  }
+}
