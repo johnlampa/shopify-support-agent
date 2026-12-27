@@ -4,7 +4,7 @@
     "type": "project",
     "description": "Answers order questions and prepares refunds for a person to approve",
     "keywords": [],
-    "license": "MIT",
+    "license": "proprietary",
     "require": {
         "php": "^8.3",
         "laravel/ai": "^1.7",
